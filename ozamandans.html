@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O ZAMAN DANS</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --neon-pink: #ff0080;
+    --neon-cyan: #00ffff;
+    --neon-yellow: #ffff00;
+    --neon-green: #00ff88;
+    --dark: #05050f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: white;
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,0,128,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,0,128,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridMove 20s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes gridMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 40px 40px; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 20px 0 12px;
+  }
+
+  .title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(48px, 10vw, 96px);
+    letter-spacing: 8px;
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-cyan), var(--neon-yellow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(255,0,128,0.5));
+    animation: titlePulse 3s ease-in-out infinite;
+    line-height: 1;
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--neon-cyan);
+    letter-spacing: 5px;
+    margin-top: 5px;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  @keyframes titlePulse {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(255,0,128,0.5)); }
+    50% { filter: drop-shadow(0 0 50px rgba(0,255,255,0.8)); }
+  }
+
+  /* Steps */
+  .steps {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 12px 0 22px;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 15px;
+    color: rgba(255,255,255,0.3);
+    transition: all 0.4s;
+  }
+
+  .step-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    transition: all 0.4s;
+  }
+
+  .step-line {
+    width: 36px;
+    height: 2px;
+    background: rgba(255,255,255,0.1);
+    margin: 0 8px;
+    transition: all 0.4s;
+  }
+
+  .step.active .step-num {
+    border-color: var(--neon-pink);
+    color: white;
+    background: var(--neon-pink);
+    box-shadow: 0 0 15px var(--neon-pink);
+  }
+  .step.active .step-label { color: white; }
+  .step.done .step-num {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    background: rgba(0,255,255,0.1);
+  }
+  .step.done .step-label { color: var(--neon-cyan); }
+
+  /* Panels */
+  .panel { display: none; animation: fadeIn 0.5s ease; }
+  .panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Upload */
+  .upload-area {
+    border: 2px dashed rgba(255,0,128,0.4);
+    border-radius: 16px;
+    padding: 45px 25px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: rgba(255,0,128,0.03);
+  }
+
+  .upload-area:hover, .upload-area.drag-over {
+    border-color: var(--neon-pink);
+    background: rgba(255,0,128,0.08);
+    box-shadow: 0 0 40px rgba(255,0,128,0.2) inset;
+  }
+
+  .upload-area.loaded {
+    border-color: var(--neon-cyan);
+    background: rgba(0,255,255,0.05);
+  }
+
+  .upload-icon {
+    font-size: 50px;
+    display: block;
+    margin-bottom: 12px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .upload-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 26px;
+    letter-spacing: 3px;
+    color: var(--neon-pink);
+    margin-bottom: 6px;
+  }
+
+  .upload-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+  }
+
+  #refFileInput { display: none; }
+
+  .video-preview-container {
+    display: none;
+    margin-top: 16px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--neon-pink);
+    box-shadow: 0 0 30px rgba(255,0,128,0.3);
+  }
+  .video-preview-container.show { display: block; }
+
+  #refVideo {
+    width: 100%;
+    max-height: 360px;
+    display: block;
+    background: #000;
+  }
+
+  /* Extraction bar */
+  .extraction-bar {
+    display: none;
+    margin-top: 14px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 14px 18px;
+    border: 1px solid rgba(0,255,255,0.2);
+  }
+  .extraction-bar.show { display: block; }
+
+  .extraction-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--neon-cyan);
+    margin-bottom: 7px;
+    text-transform: uppercase;
+  }
+
+  .extraction-track {
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .extraction-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+    transition: width 0.3s;
+    width: 0%;
+  }
+
+  .extraction-status {
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 5px;
+    text-align: right;
+  }
+
+  /* Settings section */
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 24px;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .section-title span { color: var(--neon-pink); }
+
+  .option-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 12px 0 20px;
+    flex-wrap: wrap;
+  }
+
+  .opt-btn {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 15px;
+    letter-spacing: 2px;
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .opt-btn:hover { border-color: rgba(255,255,255,0.4); color: white; }
+
+  .opt-btn.sel-yellow {
+    border-color: var(--neon-yellow);
+    color: var(--neon-yellow);
+    background: rgba(255,255,0,0.08);
+    box-shadow: 0 0 12px rgba(255,255,0,0.2);
+  }
+
+  .opt-btn.sel-green {
+    border-color: var(--neon-green);
+    color: var(--neon-green);
+    background: rgba(0,255,136,0.08);
+  }
+
+  .opt-btn.sel-cyan {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    background: rgba(0,255,255,0.08);
+  }
+
+  .info-box {
+    background: rgba(0,255,255,0.05);
+    border: 1px solid rgba(0,255,255,0.15);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.8;
+    margin-top: 14px;
+  }
+  .info-box strong { color: var(--neon-cyan); }
+
+  /* Performance layout */
+  .perf-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 700px) {
+    .perf-layout { grid-template-columns: 1fr; }
+  }
+
+  .video-box {
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid rgba(255,255,255,0.1);
+  }
+
+  .video-box.ref-box { border-color: var(--neon-cyan); box-shadow: 0 0 18px rgba(0,255,255,0.2); }
+  .video-box.cam-box { border-color: var(--neon-pink); box-shadow: 0 0 18px rgba(255,0,128,0.2); }
+
+  .video-box-label {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 12px;
+    letter-spacing: 3px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    z-index: 10;
+  }
+
+  .ref-box .video-box-label { background: var(--neon-cyan); color: #000; }
+  .cam-box .video-box-label { background: var(--neon-pink); color: #000; }
+
+  .video-box video {
+    width: 100%;
+    display: block;
+    background: #000;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+  }
+
+  .video-wrapper {
+    position: relative;
+  }
+
+  .video-wrapper canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Player scores strip (multiplayer) */
+  .player-scores-strip {
+    display: none;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .player-scores-strip.show {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .player-score-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 8px 14px;
+    min-width: 120px;
+    transition: all 0.3s;
+  }
+
+  .player-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .player-score-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .player-score-val {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 22px;
+    margin-left: auto;
+  }
+
+  /* Live score bar */
+  .live-score-bar {
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+
+  @media (max-width: 600px) {
+    .live-score-bar { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  .score-section { text-align: center; }
+
+  .live-score-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 5px;
+  }
+
+  .live-score-value {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 50px;
+    line-height: 1;
+    color: var(--neon-yellow);
+    text-shadow: 0 0 20px rgba(255,255,0,0.5);
+    transition: all 0.2s;
+  }
+
+  .live-score-value.great { color: var(--neon-green); text-shadow: 0 0 25px rgba(0,255,136,0.8); }
+  .live-score-value.good { color: var(--neon-yellow); text-shadow: 0 0 20px rgba(255,255,0,0.5); }
+  .live-score-value.meh { color: var(--neon-pink); text-shadow: 0 0 20px rgba(255,0,128,0.5); }
+
+  .feedback-text {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 16px;
+    letter-spacing: 2px;
+    margin-top: 3px;
+    min-height: 22px;
+  }
+
+  .score-bar-track {
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    height: 5px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-yellow), var(--neon-green));
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .timer-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .timer-svg { transform: rotate(-90deg); }
+  .timer-ring-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 4; }
+  .timer-ring-fill {
+    fill: none;
+    stroke: var(--neon-cyan);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 188;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear;
+  }
+  .timer-text {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 18px;
+    fill: white;
+    transform: rotate(90deg);
+    transform-origin: center;
+  }
+
+  .combo-value {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 38px;
+    color: var(--neon-cyan);
+    line-height: 1;
+  }
+
+  .combo-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  /* Overlays */
+  .countdown-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,5,15,0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    flex-direction: column;
+  }
+  .countdown-overlay.show { display: flex; }
+
+  .countdown-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 170px;
+    color: var(--neon-pink);
+    text-shadow: 0 0 60px var(--neon-pink);
+    animation: countPop 0.8s ease-out;
+    line-height: 1;
+  }
+
+  .countdown-label {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 22px;
+    letter-spacing: 6px;
+    color: var(--neon-cyan);
+    margin-top: 8px;
+  }
+
+  @keyframes countPop {
+    0% { transform: scale(2.5); opacity: 0; }
+    40% { transform: scale(0.9); opacity: 1; }
+    70% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,5,15,0.95);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .loading-overlay.show { display: flex; }
+
+  .loading-spinner {
+    width: 46px;
+    height: 46px;
+    border: 3px solid rgba(255,0,128,0.2);
+    border-top-color: var(--neon-pink);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 20px;
+    letter-spacing: 4px;
+    color: var(--neon-cyan);
+  }
+
+  /* Result */
+  .result-card {
+    background: linear-gradient(135deg, rgba(255,0,128,0.1), rgba(0,255,255,0.05));
+    border: 1px solid rgba(255,0,128,0.3);
+    border-radius: 20px;
+    padding: 35px 25px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at top, rgba(255,0,128,0.15), transparent 60%);
+    pointer-events: none;
+  }
+
+  .result-label {
+    font-size: 10px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 6px;
+    position: relative;
+  }
+
+  .final-score {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(65px, 16vw, 130px);
+    line-height: 1;
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-yellow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(255,0,128,0.6));
+    animation: scoreReveal 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  @keyframes scoreReveal {
+    from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .final-grade {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 30px;
+    letter-spacing: 4px;
+    margin-top: 6px;
+    position: relative;
+  }
+
+  .final-message {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 10px;
+    line-height: 1.8;
+    position: relative;
+  }
+
+  /* Leaderboard (multiplayer) */
+  .leaderboard {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lb-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 18px;
+    transition: all 0.3s;
+  }
+
+  .lb-item.rank-1 {
+    border-color: var(--neon-yellow);
+    background: rgba(255,255,0,0.06);
+    box-shadow: 0 0 20px rgba(255,255,0,0.15);
+  }
+
+  .lb-rank {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 28px;
+    width: 36px;
+    text-align: center;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .lb-item.rank-1 .lb-rank { color: var(--neon-yellow); }
+
+  .lb-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .lb-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 20px;
+    letter-spacing: 3px;
+    flex: 1;
+  }
+
+  .lb-score {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 32px;
+  }
+
+  /* Score breakdown */
+  .score-breakdown {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .bd-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .bd-value {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 32px;
+    color: var(--neon-cyan);
+  }
+
+  .bd-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .bd-bar {
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    height: 4px;
+    margin-top: 7px;
+    overflow: hidden;
+  }
+
+  .bd-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--neon-cyan);
+  }
+
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 200;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -10px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 17px;
+    letter-spacing: 3px;
+    padding: 13px 28px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .btn:hover::after { opacity: 1; }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-primary {
+    background: var(--neon-pink);
+    color: white;
+    box-shadow: 0 0 18px rgba(255,0,128,0.4);
+  }
+  .btn-primary:hover { box-shadow: 0 0 35px rgba(255,0,128,0.7); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--neon-cyan);
+    border: 2px solid var(--neon-cyan);
+    box-shadow: 0 0 12px rgba(0,255,255,0.2);
+  }
+  .btn-secondary:hover {
+    background: rgba(0,255,255,0.1);
+    box-shadow: 0 0 25px rgba(0,255,255,0.4);
+  }
+
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+  }
+
+  /* Rec badge */
+  .rec-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: rgba(255,0,80,0.15);
+    border: 1px solid var(--neon-pink);
+    border-radius: 20px;
+    padding: 4px 13px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--neon-pink);
+    margin-bottom: 10px;
+  }
+  .rec-badge.show { display: inline-flex; }
+
+  .rec-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--neon-pink);
+    border-radius: 50%;
+    animation: blink 1s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  /* Sound toggle */
+  .sound-toggle {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 50;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(5,5,15,0.8);
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .sound-toggle:hover { border-color: var(--neon-cyan); }
+
+  /* Match ring overlay on camera */
+  .match-ring {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 54px;
+    height: 54px;
+    z-index: 10;
+  }
+  .match-ring-bg { fill: none; stroke: rgba(255,255,255,0.15); stroke-width: 5; }
+  .match-ring-fill {
+    fill: none;
+    stroke: var(--neon-green);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 157;
+    stroke-dashoffset: 157;
+    transition: stroke-dashoffset 0.3s, stroke 0.3s;
+    transform: rotate(-90deg);
+    transform-origin: center;
+  }
+  .match-ring-text {
+    fill: white;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 15px;
+  }
+
+  /* Timeline controls */
+  .timeline-section {
+    display: none;
+    margin-top: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 14px 10px;
+  }
+  .timeline-section.show { display: block; }
+
+  .timeline-duration-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .timeline-container {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 4px;
+  }
+
+  .timeline-track {
+    position: relative;
+    width: 100%;
+    height: 36px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .timeline-block {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(0,255,255,0.25), rgba(0,255,255,0.12));
+    border: 2px solid var(--neon-cyan);
+    border-radius: 5px;
+    cursor: grab;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    box-shadow: 0 0 12px rgba(0,255,255,0.15);
+  }
+  .timeline-block:hover {
+    background: linear-gradient(135deg, rgba(0,255,255,0.35), rgba(0,255,255,0.18));
+  }
+  .timeline-block.dragging {
+    cursor: grabbing;
+    background: linear-gradient(135deg, rgba(0,255,255,0.45), rgba(0,255,255,0.25));
+    box-shadow: 0 0 20px rgba(0,255,255,0.3);
+  }
+
+  .timeline-block-label {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 13px;
+    color: white;
+    pointer-events: none;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 6px;
+  }
+
+  .timeline-range-info {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 18px;
+    color: var(--neon-cyan);
+    text-align: center;
+    margin-top: 8px;
+    letter-spacing: 1px;
+  }
+
+  .timeline-hint {
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* YouTube input */
+  .yt-section { margin-top: 14px; text-align: center; }
+  .yt-divider { display: flex; align-items: center; gap: 12px; margin: 14px 0 12px; }
+  .yt-divider::before, .yt-divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.12); }
+  .yt-divider span { font-family: 'Bebas Neue', cursive; font-size: 16px; letter-spacing: 3px; color: rgba(255,255,255,0.35); }
+  .yt-input-row { display: flex; gap: 8px; max-width: 520px; margin: 0 auto; }
+  .yt-input {
+    flex: 1; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,0,128,0.25);
+    border-radius: 8px; padding: 11px 14px; color: white; font-family: 'Space Mono', monospace;
+    font-size: 12px; outline: none; transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .yt-input:focus { border-color: var(--neon-pink); box-shadow: 0 0 15px rgba(255,0,128,0.2); }
+  .yt-input::placeholder { color: rgba(255,255,255,0.3); }
+  .yt-status { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 8px; min-height: 18px; line-height: 1.6; }
+  .yt-status.error { color: var(--neon-pink); }
+  .yt-status.success { color: var(--neon-green); }
+  .yt-status.loading { color: var(--neon-cyan); }
+
+
+</style>
+</head>
+<body>
+
+<button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Ses Ac/Kapat">&#128266;</button>
+
+<div class="countdown-overlay" id="countdown">
+  <div class="countdown-num" id="countdownNum">3</div>
+  <div class="countdown-label">HAZIROL!</div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loadingText">Yukleniyor...</div>
+</div>
+
+<div class="confetti-container" id="confettiContainer"></div>
+
+<div class="container">
+  <div class="header">
+    <div class="title">O ZAMAN DANS</div>
+    <div class="subtitle">Pose Detection ile Dans Yarismasi</div>
+  </div>
+
+  <div class="steps">
+    <div class="step active" id="step1">
+      <div class="step-num">1</div>
+      <div class="step-label">Referans</div>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step" id="step2">
+      <div class="step-num">2</div>
+      <div class="step-label">Performans</div>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step" id="step3">
+      <div class="step-num">3</div>
+      <div class="step-label">Sonuc</div>
+    </div>
+  </div>
+
+  <!-- PANEL 1: Upload & Settings -->
+  <div class="panel active" id="panel1">
+    <div class="section-title">Referans <span>Video</span> Yukle</div>
+
+    <div class="upload-area" id="uploadArea">
+      <span class="upload-icon">&#127916;</span>
+      <div class="upload-title">Video Yukle</div>
+      <div class="upload-sub">MP4, MOV, WEBM &middot; Tikla veya surukle birak</div>
+      <input type="file" id="refFileInput" accept="video/*">
+    </div>
+
+    <div class="yt-section">
+      <div class="yt-divider"><span>VEYA</span></div>
+      <div class="yt-input-row">
+        <input type="text" class="yt-input" id="ytInput" placeholder="YouTube linki yapistir..." onkeydown="if(event.key==='Enter')handleYouTubeInput()">
+        <button class="btn btn-primary" id="ytLoadBtn" style="padding:10px 18px;font-size:14px" onclick="handleYouTubeInput()">YUKLE</button>
+      </div>
+      <div class="yt-status" id="ytStatus"></div>
+    </div>
+
+    <div class="video-preview-container" id="refPreviewContainer">
+      <video id="refVideo" controls playsinline></video>
+    </div>
+
+    <!-- Timeline range selector -->
+    <div class="timeline-section" id="timelineSection">
+      <div class="section-title" style="font-size:20px;margin-bottom:10px">Sure ve <span>Aralik</span></div>
+      <div class="timeline-duration-row" id="durationRow">
+        <button class="opt-btn" onclick="selectDuration(15, this)">15 SN</button>
+        <button class="opt-btn sel-yellow" onclick="selectDuration(30, this)">30 SN</button>
+        <button class="opt-btn" onclick="selectDuration(45, this)">45 SN</button>
+        <button class="opt-btn" onclick="selectDuration(60, this)">1 DK</button>
+      </div>
+      <div class="timeline-container" id="timelineContainer">
+        <div class="timeline-labels">
+          <span id="tlLabelStart">0:00</span>
+          <span id="tlLabelEnd">0:00</span>
+        </div>
+        <div class="timeline-track" id="timelineTrack">
+          <div class="timeline-block" id="timelineBlock">
+            <span class="timeline-block-label" id="timelineBlockLabel">30 SN</span>
+          </div>
+        </div>
+      </div>
+      <div class="timeline-range-info" id="timelineRangeInfo">0:00 - 0:30</div>
+      <div class="timeline-hint">Blogu surukle &middot; konum sec</div>
+      <div style="display:flex;justify-content:center;margin-top:10px">
+        <button class="btn btn-primary" id="trimConfirmBtn" style="padding:10px 24px;font-size:15px" onclick="confirmTrim()">ARALIGI ONAYLA</button>
+      </div>
+    </div>
+
+    <div class="extraction-bar" id="extractionBar">
+      <div class="extraction-label" id="extractionLabel">Hazırlaniyor...</div>
+      <div class="extraction-track">
+        <div class="extraction-fill" id="extractionFill"></div>
+      </div>
+      <div class="extraction-status" id="extractionStatus">0%</div>
+    </div>
+
+    <div class="info-box">
+      <strong>Nasil calisir?</strong> Referans videodaki dans hareketleri frame frame analiz edilir.
+      Sonra kameran karsisinda ayni hareketleri yapman istenir ve <strong>gercek poz karsilastirmasi</strong> yapilir.<br>
+      <strong>Cok oyunculu modda</strong> her kisi ayri takip edilir ve referansa en yakin olan birinci secilir!
+    </div>
+
+    <div class="section-title" style="margin-top:22px">Kac <span>Kisi</span> Oynuyor?</div>
+    <div class="option-row" id="playerCountRow">
+      <button class="opt-btn sel-cyan" onclick="selectPlayerCount(1, this)">1 KISI</button>
+      <button class="opt-btn" onclick="selectPlayerCount(2, this)">2 KISI</button>
+      <button class="opt-btn" onclick="selectPlayerCount(3, this)">3 KISI</button>
+      <button class="opt-btn" onclick="selectPlayerCount(4, this)">4 KISI</button>
+    </div>
+
+    <div class="section-title">Zorluk <span>Seviyesi</span></div>
+    <div class="option-row" id="difficultyRow">
+      <button class="opt-btn" onclick="selectDifficulty('easy', this)">Kolay</button>
+      <button class="opt-btn sel-green" onclick="selectDifficulty('normal', this)">Normal</button>
+      <button class="opt-btn" onclick="selectDifficulty('hard', this)">Zor</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="startPerfBtn" disabled onclick="goToPerformance()">
+        HAZIR, BASLAYALIM!
+      </button>
+    </div>
+  </div>
+
+  <!-- PANEL 2: Performance -->
+  <div class="panel" id="panel2">
+    <div class="section-title"><span>Kameranin</span> Onunde Dans Et!</div>
+
+    <div style="text-align:center; margin-bottom:10px">
+      <div class="rec-badge" id="recBadge">
+        <div class="rec-dot"></div>
+        KAYIT EDILIYOR
+      </div>
+    </div>
+
+    <div class="perf-layout">
+      <div class="video-box ref-box">
+        <div class="video-box-label">REFERANS</div>
+        <div class="video-wrapper" id="refWrapper">
+          <video id="refVideoSmall" loop playsinline></video>
+          <canvas id="refPoseCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="video-box cam-box">
+        <div class="video-box-label">KAMERA</div>
+        <svg class="match-ring" viewBox="0 0 60 60">
+          <circle class="match-ring-bg" cx="30" cy="30" r="25"/>
+          <circle class="match-ring-fill" id="matchRingFill" cx="30" cy="30" r="25"/>
+          <text class="match-ring-text" id="matchRingText" x="30" y="30" text-anchor="middle" dominant-baseline="central">0</text>
+        </svg>
+        <div class="video-wrapper">
+          <video id="camVideo" playsinline muted></video>
+          <canvas id="poseCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Per-player scores (multiplayer) -->
+    <div class="player-scores-strip" id="playerScoresStrip"></div>
+
+    <div class="live-score-bar">
+      <div class="score-section">
+        <div class="live-score-label" id="liveScoreLabel">Eslesme Puani</div>
+        <div class="live-score-value" id="liveScore">&mdash;</div>
+        <div class="feedback-text" id="feedbackText" style="color:rgba(255,255,255,0.5)">Baslamayi bekliyor...</div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill" id="scoreFill"></div>
+        </div>
+      </div>
+
+      <div class="timer-section">
+        <svg class="timer-svg" width="68" height="68" viewBox="0 0 70 70">
+          <circle class="timer-ring-bg" cx="35" cy="35" r="30"/>
+          <circle class="timer-ring-fill" id="timerRing" cx="35" cy="35" r="30"/>
+          <text class="timer-text" id="timerText" x="35" y="35" text-anchor="middle" dominant-baseline="central">0</text>
+        </svg>
+      </div>
+
+      <div class="score-section">
+        <div class="live-score-label">Combo</div>
+        <div class="combo-value" id="comboValue">0x</div>
+        <div class="combo-label">Ust uste iyi skor</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="cancelPerformance()">Iptal</button>
+      <button class="btn btn-primary" id="startCamBtn" onclick="startPerformance()">PERFORMANSI BASLAT</button>
+    </div>
+  </div>
+
+  <!-- PANEL 3: Result -->
+  <div class="panel" id="panel3">
+    <div class="result-card" id="resultCard">
+      <div class="result-label" id="resultLabel">Final Puanin</div>
+      <div class="final-score" id="finalScore">0%</div>
+      <div class="final-grade" id="finalGrade">&mdash;</div>
+      <div class="final-message" id="finalMessage">&mdash;</div>
+    </div>
+
+    <!-- Leaderboard (multiplayer) -->
+    <div class="leaderboard" id="leaderboard"></div>
+
+    <div class="score-breakdown" id="scoreBreakdown"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="resetGame()">YENIDEN OYNA</button>
+      <button class="btn btn-primary" onclick="shareResult()">EKRAN GORUNTUSU</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONSTANTS
+// ============================================================
+const PLAYER_COLORS = [
+  { main: '#ff0080', light: 'rgba(255,0,128,0.4)', name: 'Pembe' },
+  { main: '#00ffff', light: 'rgba(0,255,255,0.4)', name: 'Mavi' },
+  { main: '#ffff00', light: 'rgba(255,255,0,0.4)', name: 'Sari' },
+  { main: '#00ff88', light: 'rgba(0,255,136,0.4)', name: 'Yesil' }
+];
+
+// MoveNet 17 keypoint skeleton
+const SKELETON = [
+  [5,7],[7,9],      // left arm
+  [6,8],[8,10],     // right arm
+  [5,6],            // shoulders
+  [5,11],[6,12],    // torso
+  [11,12],          // hips
+  [11,13],[13,15],  // left leg
+  [12,14],[14,16]   // right leg
+];
+
+// Joint angle triplets for pose comparison (MoveNet indices)
+const ANGLE_TRIPLETS = [
+  [5,7,9],[6,8,10],    // shoulder-elbow-wrist
+  [11,13,15],[12,14,16], // hip-knee-ankle
+  [5,11,13],[6,12,14],  // shoulder-hip-knee
+  [7,5,11],[8,6,12],    // elbow-shoulder-hip
+  [5,6,12],[6,5,11]     // torso rotation
+];
+
+const BODY_POINTS = [5,6,7,8,9,10,11,12,13,14,15,16];
+const SYMMETRY_PAIRS = [[5,6],[7,8],[9,10],[11,12],[13,14],[15,16]];
+
+const DIFFICULTY = {
+  easy:   { threshold: 0.20, boost: 1.3,  comboReq: 0.25 },
+  normal: { threshold: 0.35, boost: 1.0,  comboReq: 0.40 },
+  hard:   { threshold: 0.50, boost: 0.8,  comboReq: 0.55 }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let selectedDuration = 30;
+let difficulty = 'normal';
+let playerCount = 1;
+let refVideoURL = null;
+let camStream = null;
+let isRecording = false;
+let timeLeft = 0;
+let perfStartTime = 0;
+
+// TF.js
+let tfjsLoaded = false;
+let detector = null;
+
+// Reference poses
+let refPoseFrames = []; // [{time, keypoints:[{x,y,score}...]}]
+let refPoseReady = false;
+
+// Per-player tracking
+let players = []; // [{scoreHistory,peakScore,combo,maxCombo,goodFrames,lastScore}]
+let globalCombo = 0;
+let globalMaxCombo = 0;
+let totalFrameCount = 0;
+
+// Timers
+let timerInterval = null;
+let animFrameId = null;
+
+// Sound
+let soundEnabled = true;
+let audioCtx = null;
+
+// Previous keypoints for fallback movement detection
+let prevKpPerPlayer = {};
+
+
+// Trim
+let trimStart = 0;
+let trimEnd = 0;
+let videoDuration = 0;
+let trimTimeUpdateHandler = null;
+
+// ============================================================
+// SOUND EFFECTS
+// ============================================================
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playBeep(freq, dur, vol, type) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = freq;
+    o.type = type || 'sine';
+    g.gain.setValueAtTime(vol || 0.15, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.1));
+    o.start(ctx.currentTime);
+    o.stop(ctx.currentTime + (dur || 0.1));
+  } catch(e) {}
+}
+
+function playCountdownBeep() { playBeep(440, 0.25, 0.2, 'square'); }
+function playGoSound() { playBeep(880, 0.4, 0.25, 'square'); }
+function playTick() { playBeep(800, 0.1, 0.15); }
+function playComboSound(n) { playBeep(600 + n * 40, 0.15, 0.12, 'triangle'); }
+
+function playResultSound(score) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    const notes = score >= 70 ? [523,659,784,1047] : score >= 50 ? [440,523,659] : [330,294];
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = f; o.type = 'sine';
+      g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.15);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.3);
+      o.start(ctx.currentTime + i * 0.15);
+      o.stop(ctx.currentTime + i * 0.15 + 0.3);
+    });
+  } catch(e) {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundToggle').innerHTML = soundEnabled ? '&#128266;' : '&#128264;';
+}
+
+// ============================================================
+// UPLOAD
+// ============================================================
+const uploadArea = document.getElementById('uploadArea');
+const refFileInput = document.getElementById('refFileInput');
+
+uploadArea.addEventListener('click', () => refFileInput.click());
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadArea.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('video/')) handleVideoFile(f);
+});
+refFileInput.addEventListener('change', e => { if (e.target.files[0]) handleVideoFile(e.target.files[0]); });
+
+function handleVideoFile(file) {
+  refVideoURL = URL.createObjectURL(file);
+  const refVideo = document.getElementById('refVideo');
+  refVideo.src = refVideoURL;
+  document.getElementById('refPreviewContainer').classList.add('show');
+  uploadArea.classList.add('loaded');
+  uploadArea.querySelector('.upload-icon').textContent = '\u2705';
+  const name = file.name.length > 28 ? file.name.substring(0, 25) + '...' : file.name;
+  uploadArea.querySelector('.upload-title').textContent = name;
+  uploadArea.querySelector('.upload-sub').textContent = 'Yuklendi! Tekrar yuklemek icin tikla.';
+
+  // Show timeline when video metadata loaded & auto-play
+  refVideo.onloadedmetadata = () => {
+    videoDuration = refVideo.duration;
+    trimStart = 0;
+    const effectiveDur = Math.min(selectedDuration, videoDuration);
+    trimEnd = effectiveDur;
+    document.getElementById('timelineSection').classList.add('show');
+    document.getElementById('extractionBar').classList.remove('show');
+    document.getElementById('startPerfBtn').disabled = true;
+    updateTimelineBlock();
+    refVideo.play().catch(() => {});
+  };
+
+  // TF.js preload in background (don't extract yet - wait for trim confirm)
+  loadTFJS();
+}
+
+// ============================================================
+// YOUTUBE SUPPORT
+// ============================================================
+const PIPED_INSTANCES = [
+  'https://pipedapi.kavin.rocks',
+  'https://pipedapi.adminforge.de',
+  'https://pipedapi.r4fo.com'
+];
+
+function parseYouTubeId(url) {
+  const m = url.trim().match(
+    /(?:youtube\.com\/(?:watch\?.*v=|embed\/|v\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  return m ? m[1] : null;
+}
+
+async function handleYouTubeInput() {
+  const input = document.getElementById('ytInput');
+  const status = document.getElementById('ytStatus');
+  const btn = document.getElementById('ytLoadBtn');
+  const url = input.value.trim();
+
+  if (!url) { status.textContent = 'Lutfen bir YouTube linki gir!'; status.className = 'yt-status error'; return; }
+
+  const videoId = parseYouTubeId(url);
+  if (!videoId) { status.textContent = 'Gecerli bir YouTube linki degil!'; status.className = 'yt-status error'; return; }
+
+  btn.disabled = true;
+  status.textContent = 'Video araniyor...';
+  status.className = 'yt-status loading';
+
+  let videoUrl = null;
+  for (const instance of PIPED_INSTANCES) {
+    try {
+      status.textContent = 'Deneniyor: ' + instance.replace('https://', '') + '...';
+      const resp = await fetch(instance + '/streams/' + videoId, { signal: AbortSignal.timeout(12000) });
+      if (!resp.ok) continue;
+      const data = await resp.json();
+
+      const mp4s = (data.videoStreams || []).filter(s => s.mimeType && s.mimeType.includes('video/mp4'));
+      // Prefer muxed streams (video+audio)
+      const muxed = mp4s.filter(s => !s.videoOnly).sort((a, b) => (b.height || 0) - (a.height || 0));
+      if (muxed.length > 0) {
+        videoUrl = muxed[0].url;
+        break;
+      }
+      // Fallback: video-only (no audio)
+      const vOnly = mp4s.filter(s => s.videoOnly)
+        .sort((a, b) => Math.abs((a.height||0) - 480) - Math.abs((b.height||0) - 480));
+      if (vOnly.length > 0) {
+        videoUrl = vOnly[0].url;
+        break;
+      }
+    } catch(e) { continue; }
+  }
+
+  btn.disabled = false;
+
+  if (videoUrl) {
+    status.textContent = 'Video yukleniyor...';
+    status.className = 'yt-status loading';
+    loadYouTubeVideo(videoUrl, status);
+  } else {
+    status.innerHTML = '<span style="font-size:14px;font-weight:bold;display:block;margin-top:6px">Video alinamadi.<br><a href="https://ssyoutube.com" target="_blank" style="color:var(--neon-cyan);font-size:16px">ssyoutube.com</a> ile indirip dosya olarak yukleyebilirsin.</span>';
+    status.className = 'yt-status error';
+  }
+}
+
+function loadYouTubeVideo(videoUrl, statusEl) {
+  refVideoURL = videoUrl;
+  const refVideo = document.getElementById('refVideo');
+
+  const onReady = () => {
+    videoDuration = refVideo.duration;
+    trimStart = 0;
+    trimEnd = Math.min(selectedDuration, videoDuration);
+    document.getElementById('refPreviewContainer').classList.add('show');
+    document.getElementById('timelineSection').classList.add('show');
+    document.getElementById('extractionBar').classList.remove('show');
+    document.getElementById('startPerfBtn').disabled = true;
+    uploadArea.classList.add('loaded');
+    uploadArea.querySelector('.upload-icon').textContent = '\u2705';
+    uploadArea.querySelector('.upload-title').textContent = 'YouTube Video';
+    uploadArea.querySelector('.upload-sub').textContent = 'Yuklendi! Tekrar yuklemek icin tikla.';
+    updateTimelineBlock();
+    refVideo.play().catch(() => {});
+    if (statusEl) { statusEl.textContent = 'Video hazir! Aralik sec ve onayla.'; statusEl.className = 'yt-status success'; }
+  };
+
+  // Try with CORS first (needed for pose extraction)
+  refVideo.crossOrigin = 'anonymous';
+  refVideo.onloadedmetadata = onReady;
+  refVideo.onerror = () => {
+    // CORS failed, retry without (video plays but pose extraction may use fallback)
+    refVideo.onerror = () => {
+      if (statusEl) { statusEl.textContent = 'Video yuklenemedi!'; statusEl.className = 'yt-status error'; }
+    };
+    refVideo.removeAttribute('crossorigin');
+    refVideo.onloadedmetadata = onReady;
+    refVideo.src = videoUrl;
+  };
+  refVideo.src = videoUrl;
+  loadTFJS();
+}
+
+// ============================================================
+// TIMELINE DRAG
+// ============================================================
+let isDragging = false;
+let dragStartX = 0;
+let blockStartLeft = 0;
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function getEffectiveDuration() {
+  return Math.min(selectedDuration, videoDuration);
+}
+
+function updateTimelineBlock() {
+  if (!videoDuration) return;
+  const effectiveDur = getEffectiveDuration();
+  const widthPct = (effectiveDur / videoDuration) * 100;
+  const block = document.getElementById('timelineBlock');
+  block.style.width = widthPct + '%';
+
+  // Clamp trimStart
+  const maxStart = videoDuration - effectiveDur;
+  if (trimStart > maxStart) trimStart = Math.max(0, maxStart);
+  trimEnd = trimStart + effectiveDur;
+
+  const leftPct = (trimStart / videoDuration) * 100;
+  block.style.left = leftPct + '%';
+
+  // Update labels
+  document.getElementById('timelineBlockLabel').textContent =
+    effectiveDur >= 60 ? Math.round(effectiveDur / 60) + ' DK' : Math.round(effectiveDur) + ' SN';
+  document.getElementById('timelineRangeInfo').textContent =
+    formatTime(trimStart) + ' - ' + formatTime(trimEnd);
+  document.getElementById('tlLabelStart').textContent = '0:00';
+  document.getElementById('tlLabelEnd').textContent = formatTime(videoDuration);
+
+  // Seek video to trimStart for preview
+  const refVideo = document.getElementById('refVideo');
+  if (refVideo && refVideo.readyState >= 1) {
+    refVideo.currentTime = trimStart;
+  }
+}
+
+function selectDuration(s, btn) {
+  selectedDuration = s;
+  document.querySelectorAll('#durationRow .opt-btn').forEach(b => b.classList.remove('sel-yellow'));
+  btn.classList.add('sel-yellow');
+  updateTimelineBlock();
+}
+
+// --- Drag handlers ---
+function onDragStart(e) {
+  e.preventDefault();
+  isDragging = true;
+  const block = document.getElementById('timelineBlock');
+  block.classList.add('dragging');
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  dragStartX = clientX;
+  blockStartLeft = trimStart;
+}
+
+function onDragMove(e) {
+  if (!isDragging || !videoDuration) return;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const track = document.getElementById('timelineTrack');
+  const trackRect = track.getBoundingClientRect();
+  const dx = clientX - dragStartX;
+  const dSec = (dx / trackRect.width) * videoDuration;
+  const effectiveDur = getEffectiveDuration();
+  const maxStart = videoDuration - effectiveDur;
+  trimStart = Math.max(0, Math.min(maxStart, blockStartLeft + dSec));
+  trimEnd = trimStart + effectiveDur;
+  // Update block position directly (no transition for smooth drag)
+  const block = document.getElementById('timelineBlock');
+  block.style.left = (trimStart / videoDuration * 100) + '%';
+  document.getElementById('timelineRangeInfo').textContent =
+    formatTime(trimStart) + ' - ' + formatTime(trimEnd);
+}
+
+function onDragEnd() {
+  if (!isDragging) return;
+  isDragging = false;
+  document.getElementById('timelineBlock').classList.remove('dragging');
+  // Seek video to final position
+  const refVideo = document.getElementById('refVideo');
+  if (refVideo && refVideo.readyState >= 1) {
+    refVideo.currentTime = trimStart;
+  }
+}
+
+// Click on track to jump block
+function onTrackClick(e) {
+  if (isDragging || !videoDuration) return;
+  const track = document.getElementById('timelineTrack');
+  const rect = track.getBoundingClientRect();
+  const clickPct = (e.clientX - rect.left) / rect.width;
+  const effectiveDur = getEffectiveDuration();
+  const maxStart = videoDuration - effectiveDur;
+  // Center block on click position
+  trimStart = Math.max(0, Math.min(maxStart, clickPct * videoDuration - effectiveDur / 2));
+  trimEnd = trimStart + effectiveDur;
+  updateTimelineBlock();
+}
+
+// Attach events
+(function initTimelineDrag() {
+  const block = document.getElementById('timelineBlock');
+  const track = document.getElementById('timelineTrack');
+  block.addEventListener('mousedown', onDragStart);
+  block.addEventListener('touchstart', onDragStart, { passive: false });
+  document.addEventListener('mousemove', onDragMove);
+  document.addEventListener('touchmove', onDragMove, { passive: false });
+  document.addEventListener('mouseup', onDragEnd);
+  document.addEventListener('touchend', onDragEnd);
+  track.addEventListener('click', onTrackClick);
+})();
+
+async function confirmTrim() {
+  if (!refVideoURL) return;
+  document.getElementById('trimConfirmBtn').disabled = true;
+  try {
+    if (!tfjsLoaded) await loadTFJS();
+    await extractReferencePoses(refVideoURL);
+  } catch(e) {
+    console.error('Extraction error:', e);
+    const bar = document.getElementById('extractionBar');
+    bar.classList.add('show');
+    document.getElementById('extractionLabel').textContent = 'Poz cikarma basarisiz - hareket modu kullanilacak';
+    document.getElementById('extractionFill').style.background = 'var(--neon-pink)';
+    document.getElementById('extractionFill').style.width = '100%';
+    document.getElementById('extractionStatus').textContent = 'Fallback';
+    document.getElementById('startPerfBtn').disabled = false;
+  }
+  document.getElementById('trimConfirmBtn').disabled = false;
+}
+
+function selectPlayerCount(n, btn) {
+  playerCount = n;
+  document.querySelectorAll('#playerCountRow .opt-btn').forEach(b => b.classList.remove('sel-cyan'));
+  btn.classList.add('sel-cyan');
+}
+
+function selectDifficulty(d, btn) {
+  difficulty = d;
+  document.querySelectorAll('#difficultyRow .opt-btn').forEach(b => b.classList.remove('sel-green'));
+  btn.classList.add('sel-green');
+}
+
+// ============================================================
+// TF.JS LOADING (lazy, on demand)
+// ============================================================
+function loadTFJS() {
+  if (tfjsLoaded) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    showLoading('Pose Engine Yukleniyor...');
+    const s1 = document.createElement('script');
+    s1.src = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4';
+    s1.onload = () => {
+      const s2 = document.createElement('script');
+      s2.src = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2';
+      s2.onload = () => { tfjsLoaded = true; hideLoading(); resolve(); };
+      s2.onerror = () => { hideLoading(); reject(new Error('pose-detection yuklenemedi')); };
+      document.head.appendChild(s2);
+    };
+    s1.onerror = () => { hideLoading(); reject(new Error('tfjs yuklenemedi')); };
+    document.head.appendChild(s1);
+  });
+}
+
+async function createDetector() {
+  if (detector) { detector.dispose(); detector = null; }
+  showLoading('Pose Modeli Hazirlaniyor...');
+  detector = await poseDetection.createDetector(
+    poseDetection.SupportedModels.MoveNet,
+    {
+      modelType: poseDetection.movenet.modelType.MULTIPOSE_LIGHTNING,
+      enableSmoothing: true,
+      enableTracking: true,
+      trackerType: poseDetection.TrackerType.BoundingBox,
+      maxPoses: Math.max(playerCount, 4) // always detect up to 4
+    }
+  );
+  hideLoading();
+}
+
+// ============================================================
+// REFERENCE POSE EXTRACTION
+// ============================================================
+async function extractReferencePoses(videoUrl) {
+  const bar = document.getElementById('extractionBar');
+  const fill = document.getElementById('extractionFill');
+  const status = document.getElementById('extractionStatus');
+  const label = document.getElementById('extractionLabel');
+  const startBtn = document.getElementById('startPerfBtn');
+
+  bar.classList.add('show');
+  startBtn.disabled = true;
+  refPoseReady = false;
+  refPoseFrames = [];
+
+  label.textContent = 'Pose Modeli Hazirlaniyor...';
+  fill.style.width = '3%';
+  status.textContent = 'Baslaniyor...';
+
+  // Create detector for extraction
+  if (!detector) await createDetector();
+
+  const vid = document.createElement('video');
+  vid.src = videoUrl;
+  vid.muted = true;
+  vid.playsInline = true;
+  vid.crossOrigin = 'anonymous';
+
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+
+  try {
+    await new Promise((res, rej) => { vid.onloadedmetadata = res; vid.onerror = rej; vid.load(); });
+  } catch(e) {
+    // CORS might have failed, retry without crossOrigin (canvas may be tainted)
+    vid.removeAttribute('crossorigin');
+    vid.src = videoUrl;
+    try {
+      await new Promise((res, rej) => { vid.onloadedmetadata = res; vid.onerror = rej; vid.load(); });
+    } catch(e2) {
+      label.textContent = 'Video yuklenemedi - fallback mod kullanilacak';
+      fill.style.background = 'var(--neon-pink)';
+      status.textContent = 'Hata';
+      startBtn.disabled = false;
+      vid.remove();
+      return;
+    }
+  }
+
+  const duration = vid.duration;
+  canvas.width = vid.videoWidth || 640;
+  canvas.height = vid.videoHeight || 480;
+
+  // Use trim range
+  const extractStart = trimStart || 0;
+  const extractEnd = (trimEnd && trimEnd > extractStart) ? trimEnd : duration;
+  const extractDuration = extractEnd - extractStart;
+
+  const sampleInterval = 0.25; // 4fps
+  const totalFrames = Math.floor(extractDuration / sampleInterval);
+  let extracted = 0;
+
+  label.textContent = 'Referans Pozlar Cikariliyor (' + formatTime(extractStart) + ' - ' + formatTime(extractEnd) + ')...';
+
+  for (let t = extractStart; t < extractEnd; t += sampleInterval) {
+    try {
+      await seekTo(vid, t);
+      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+      const poses = await detector.estimatePoses(canvas);
+      if (poses.length > 0) {
+        // Take highest-scoring person as reference
+        const best = poses.reduce((a, b) => (a.score || 0) > (b.score || 0) ? a : b);
+        // Normalize keypoints to 0-1
+        const normKp = best.keypoints.map(kp => ({
+          x: kp.x / canvas.width,
+          y: kp.y / canvas.height,
+          score: kp.score
+        }));
+        refPoseFrames.push({ time: t, keypoints: normKp });
+      }
+    } catch(e) { /* skip frame */ }
+
+    extracted++;
+    const pct = Math.round((extracted / totalFrames) * 100);
+    fill.style.width = Math.min(pct, 100) + '%';
+    status.textContent = extracted + '/' + totalFrames + ' (' + Math.min(pct, 100) + '%)';
+  }
+
+  refPoseReady = refPoseFrames.length > 0;
+  if (refPoseReady) {
+    label.textContent = refPoseFrames.length + ' poz basariyla cikarildi!';
+    fill.style.width = '100%';
+    fill.style.background = 'linear-gradient(90deg, var(--neon-green), var(--neon-cyan))';
+    status.textContent = 'Hazir!';
+  } else {
+    label.textContent = 'Videoda vucut algilanamadi - fallback mod kullanilacak';
+    fill.style.background = 'var(--neon-pink)';
+    status.textContent = 'Uyari';
+  }
+  startBtn.disabled = false;
+  vid.remove();
+}
+
+function seekTo(video, time) {
+  return new Promise(res => { video.currentTime = time; video.onseeked = () => res(); });
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function setStep(n) {
+  [1,2,3].forEach(i => {
+    const el = document.getElementById('step'+i);
+    el.classList.remove('active','done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  });
+  document.getElementById('line1').style.background = n > 1 ? 'var(--neon-cyan)' : 'rgba(255,255,255,0.1)';
+  document.getElementById('line2').style.background = n > 2 ? 'var(--neon-cyan)' : 'rgba(255,255,255,0.1)';
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel'+n).classList.add('active');
+}
+
+async function goToPerformance() {
+  setStep(2);
+
+  const refSmall = document.getElementById('refVideoSmall');
+  refSmall.style.display = 'block';
+  refSmall.src = refVideoURL;
+
+  setupPlayerScoresStrip();
+
+  if (playerCount > 1) {
+    document.getElementById('liveScoreLabel').textContent = 'Ortalama Eslesme';
+  } else {
+    document.getElementById('liveScoreLabel').textContent = 'Eslesme Puani';
+  }
+
+  showLoading('Kamera Baslatiliyor...');
+  await initCamera();
+
+  if (!detector) await createDetector();
+  else hideLoading();
+}
+
+function cancelPerformance() {
+  stopPerformance();
+  setStep(1);
+}
+
+function resetGame() {
+  stopPerformance();
+  players = [];
+  globalCombo = 0;
+  globalMaxCombo = 0;
+  totalFrameCount = 0;
+  prevKpPerPlayer = {};
+  document.getElementById('liveScore').innerHTML = '&mdash;';
+  document.getElementById('feedbackText').textContent = 'Baslamayi bekliyor...';
+  document.getElementById('feedbackText').style.color = 'rgba(255,255,255,0.5)';
+  document.getElementById('scoreFill').style.width = '0%';
+  document.getElementById('timerText').textContent = '0';
+  document.getElementById('timerRing').style.strokeDashoffset = '0';
+  document.getElementById('comboValue').textContent = '0x';
+  document.getElementById('matchRingFill').style.strokeDashoffset = '157';
+  document.getElementById('matchRingText').textContent = '0';
+  document.getElementById('leaderboard').innerHTML = '';
+  document.getElementById('playerScoresStrip').innerHTML = '';
+  document.getElementById('playerScoresStrip').classList.remove('show');
+  setStep(1);
+}
+
+// ============================================================
+// LOADING
+// ============================================================
+function showLoading(t) {
+  document.getElementById('loadingText').textContent = t;
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('show');
+}
+
+// ============================================================
+// CAMERA
+// ============================================================
+async function initCamera() {
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+      audio: false
+    });
+    const camVideo = document.getElementById('camVideo');
+    camVideo.srcObject = camStream;
+    await camVideo.play();
+    const canvas = document.getElementById('poseCanvas');
+    canvas.width = camVideo.videoWidth || 640;
+    canvas.height = camVideo.videoHeight || 480;
+    hideLoading();
+  } catch(e) {
+    hideLoading();
+    alert('Kamera erisimi gerekli! Lutfen izin ver.');
+  }
+}
+
+// ============================================================
+// PLAYER SCORES STRIP (multiplayer)
+// ============================================================
+function setupPlayerScoresStrip() {
+  const strip = document.getElementById('playerScoresStrip');
+  strip.innerHTML = '';
+  if (playerCount <= 1) {
+    strip.classList.remove('show');
+    return;
+  }
+  strip.classList.add('show');
+  for (let i = 0; i < playerCount; i++) {
+    const card = document.createElement('div');
+    card.className = 'player-score-card';
+    card.id = 'psc-' + i;
+    card.style.borderColor = PLAYER_COLORS[i].main;
+    card.innerHTML = `
+      <div class="player-dot" style="background:${PLAYER_COLORS[i].main}"></div>
+      <div class="player-score-name">OYUNCU ${i+1}</div>
+      <div class="player-score-val" style="color:${PLAYER_COLORS[i].main}">-</div>
+    `;
+    strip.appendChild(card);
+  }
+}
+
+// ============================================================
+// POSE DETECTION LOOP
+// ============================================================
+let lastFrameTime = 0;
+
+function processFrame() {
+  if (!isRecording) return;
+  const now = performance.now();
+  if (now - lastFrameTime > 100) { // ~10fps
+    lastFrameTime = now;
+    detectPoses();
+  }
+  animFrameId = requestAnimationFrame(processFrame);
+}
+
+async function detectPoses() {
+  const camVideo = document.getElementById('camVideo');
+  if (camVideo.readyState < 2 || !detector) return;
+  try {
+    const poses = await detector.estimatePoses(camVideo);
+    onPoseResults(poses, camVideo.videoWidth || 640, camVideo.videoHeight || 480);
+  } catch(e) {}
+}
+
+function onPoseResults(poses, vidW, vidH) {
+  const canvas = document.getElementById('poseCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = vidW;
+  canvas.height = vidH;
+  ctx.clearRect(0, 0, vidW, vidH);
+
+  if (!isRecording) return;
+
+  const currentTime = (performance.now() - perfStartTime) / 1000;
+  totalFrameCount++;
+
+  // Sort poses by x-position (left to right) for consistent player assignment
+  const sortedPoses = poses
+    .filter(p => p.score > 0.15)
+    .sort((a, b) => {
+      const ax = a.keypoints.reduce((s, k) => s + k.x, 0) / a.keypoints.length;
+      const bx = b.keypoints.reduce((s, k) => s + k.x, 0) / b.keypoints.length;
+      return ax - bx;
+    })
+    .slice(0, playerCount);
+
+  // If single player mode, just take the best pose
+  let activePoses;
+  if (playerCount === 1) {
+    if (poses.length > 0) {
+      const best = poses.reduce((a, b) => (a.score || 0) > (b.score || 0) ? a : b);
+      activePoses = [best];
+    } else {
+      activePoses = [];
+    }
+  } else {
+    activePoses = sortedPoses;
+  }
+
+  // Process each player
+  let totalScore = 0;
+  let activePlayerCount = 0;
+
+  for (let pi = 0; pi < playerCount; pi++) {
+    const pose = activePoses[pi];
+    if (!pose) {
+      // Player not detected
+      updatePlayerScoreCard(pi, -1);
+      continue;
+    }
+
+    // Normalize keypoints to 0-1
+    const normKp = pose.keypoints.map(kp => ({
+      x: kp.x / vidW,
+      y: kp.y / vidH,
+      score: kp.score
+    }));
+
+    // Calculate score
+    let score = 0;
+    if (refPoseReady && refPoseFrames.length > 0) {
+      const refFrame = findClosestRefFrame(currentTime);
+      if (refFrame) {
+        score = comparePoses(normKp, refFrame.keypoints);
+        // Draw ref ghost on first player only (to avoid clutter)
+        if (pi === 0) drawRefPoseGhost(refFrame.keypoints);
+      }
+    } else {
+      score = computeFallbackScore(normKp, pi);
+    }
+
+    // Apply difficulty
+    score = Math.min(1, score * DIFFICULTY[difficulty].boost);
+
+    // Draw skeleton with player color
+    const color = PLAYER_COLORS[pi];
+    drawSkeleton(ctx, pose.keypoints, color.main, color.light, 3);
+
+    // Draw player label near head
+    const nose = pose.keypoints[0];
+    if (nose && nose.score > 0.3) {
+      ctx.font = 'bold 14px "Bebas Neue", sans-serif';
+      ctx.fillStyle = color.main;
+      ctx.textAlign = 'center';
+      const label = playerCount > 1 ? 'OYUNCU ' + (pi+1) : '';
+      ctx.fillText(label, nose.x, nose.y - 20);
+      ctx.fillText(Math.round(score * 100) + '%', nose.x, nose.y - 5);
+    }
+
+    // Track player stats
+    if (!players[pi]) {
+      players[pi] = { scoreHistory: [], peakScore: 0, combo: 0, maxCombo: 0, goodFrames: 0, lastScore: 0 };
+    }
+    players[pi].scoreHistory.push(score);
+    if (score > players[pi].peakScore) players[pi].peakScore = score;
+    players[pi].lastScore = score;
+
+    // Combo per player
+    if (score >= DIFFICULTY[difficulty].comboReq) {
+      players[pi].combo++;
+      if (players[pi].combo > players[pi].maxCombo) players[pi].maxCombo = players[pi].combo;
+    } else {
+      players[pi].combo = 0;
+    }
+
+    if (score >= DIFFICULTY[difficulty].threshold) players[pi].goodFrames++;
+
+    totalScore += score;
+    activePlayerCount++;
+
+    updatePlayerScoreCard(pi, score);
+  }
+
+  // Global combo (any player above threshold)
+  const bestScore = activePlayerCount > 0 ? Math.max(...players.filter(p=>p).map(p=>p.lastScore||0)) : 0;
+  if (bestScore >= DIFFICULTY[difficulty].comboReq) {
+    globalCombo++;
+    if (globalCombo > globalMaxCombo) globalMaxCombo = globalCombo;
+    if (globalCombo % 5 === 0 && globalCombo > 0) playComboSound(globalCombo);
+  } else {
+    globalCombo = 0;
+  }
+
+  // Update UI with average score (or single player score)
+  const avgScore = activePlayerCount > 0 ? totalScore / activePlayerCount : 0;
+  updateLiveScore(avgScore);
+  updateMatchRing(bestScore);
+  updateCombo();
+
+  // If no players detected at all
+  if (activePoses.length === 0) {
+    ctx.fillStyle = 'rgba(255,0,80,0.1)';
+    ctx.fillRect(0, 0, vidW, vidH);
+    ctx.fillStyle = 'rgba(255,80,80,0.8)';
+    ctx.font = 'bold 16px "Space Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Kameraya gir!', vidW / 2, vidH / 2);
+    updateLiveScore(0);
+    updateMatchRing(0);
+  }
+}
+
+// ============================================================
+// DRAWING
+// ============================================================
+function drawSkeleton(ctx, keypoints, color, lightColor, lineWidth) {
+  // Draw connections
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = 'round';
+
+  for (const [a, b] of SKELETON) {
+    const ka = keypoints[a];
+    const kb = keypoints[b];
+    if (ka.score > 0.25 && kb.score > 0.25) {
+      ctx.beginPath();
+      ctx.moveTo(ka.x, ka.y);
+      ctx.lineTo(kb.x, kb.y);
+      ctx.stroke();
+    }
+  }
+
+  // Draw joints
+  for (let i = 5; i < 17; i++) { // skip face points
+    const kp = keypoints[i];
+    if (kp.score > 0.25) {
+      ctx.beginPath();
+      ctx.arc(kp.x, kp.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = lightColor;
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+}
+
+function drawRefPoseGhost(normKeypoints) {
+  const canvas = document.getElementById('refPoseCanvas');
+  const video = document.getElementById('refVideoSmall');
+  if (!canvas || !video) return;
+
+  const w = video.videoWidth || video.clientWidth || 640;
+  const h = video.videoHeight || video.clientHeight || 480;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  // Convert normalized back to pixel coords for this canvas
+  const pixelKp = normKeypoints.map(kp => ({ x: kp.x * w, y: kp.y * h, score: kp.score }));
+
+  ctx.strokeStyle = 'rgba(0,255,255,0.5)';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+
+  for (const [a, b] of SKELETON) {
+    const ka = pixelKp[a];
+    const kb = pixelKp[b];
+    if (ka && kb && ka.score > 0.2 && kb.score > 0.2) {
+      ctx.beginPath();
+      ctx.moveTo(ka.x, ka.y);
+      ctx.lineTo(kb.x, kb.y);
+      ctx.stroke();
+    }
+  }
+
+  for (let i = 5; i < 17; i++) {
+    const kp = pixelKp[i];
+    if (kp && kp.score > 0.2) {
+      ctx.beginPath();
+      ctx.arc(kp.x, kp.y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,255,255,0.3)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,255,255,0.6)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+}
+
+// ============================================================
+// POSE COMPARISON
+// ============================================================
+function findClosestRefFrame(currentTime) {
+  const firstTime = refPoseFrames[0].time;
+  const lastTime = refPoseFrames[refPoseFrames.length - 1].time;
+  const refDur = lastTime - firstTime + 0.25;
+  // Map performance time to reference time range (loop)
+  const mapped = firstTime + (currentTime % refDur);
+  let closest = refPoseFrames[0];
+  let minDiff = Infinity;
+  for (const f of refPoseFrames) {
+    const d = Math.abs(f.time - mapped);
+    if (d < minDiff) { minDiff = d; closest = f; }
+  }
+  return closest;
+}
+
+function comparePoses(camKp, refKp) {
+  // Joint angle DIFFERENCE comparison (not cosine similarity)
+  const camAngles = extractJointAngles(camKp);
+  const refAngles = extractJointAngles(refKp);
+
+  if (camAngles.length !== refAngles.length || camAngles.length === 0) return 0;
+
+  let angleDiffSum = 0;
+  for (let i = 0; i < camAngles.length; i++) {
+    const diff = Math.abs(camAngles[i] - refAngles[i]); // radians [0, PI]
+    angleDiffSum += diff / Math.PI; // normalize to [0, 1]
+  }
+  const angleScore = 1 - (angleDiffSum / camAngles.length);
+
+  // Relative position comparison (returns 0-1)
+  const posScore = compareRelativePositions(camKp, refKp);
+
+  // Blend: 40% angles, 60% positions
+  const raw = angleScore * 0.4 + posScore * 0.6;
+
+  // Power curve: spread out scores, punish mediocre matches
+  return Math.pow(Math.max(0, Math.min(1, raw)), 1.8);
+}
+
+function extractJointAngles(kp) {
+  const angles = [];
+  for (const [a, b, c] of ANGLE_TRIPLETS) {
+    if (kp[a] && kp[b] && kp[c]) {
+      angles.push(computeAngle(kp[a], kp[b], kp[c]));
+    }
+  }
+  return angles;
+}
+
+function computeAngle(p1, p2, p3) {
+  const v1x = p1.x - p2.x, v1y = p1.y - p2.y;
+  const v2x = p3.x - p2.x, v2y = p3.y - p2.y;
+  const dot = v1x * v2x + v1y * v2y;
+  const m1 = Math.sqrt(v1x*v1x + v1y*v1y);
+  const m2 = Math.sqrt(v2x*v2x + v2y*v2y);
+  if (!m1 || !m2) return Math.PI;
+  return Math.acos(Math.max(-1, Math.min(1, dot / (m1 * m2))));
+}
+
+function compareRelativePositions(camKp, refKp) {
+  // Normalize to hip center, scale by shoulder width
+  const camHip = { x: (camKp[11].x + camKp[12].x) / 2, y: (camKp[11].y + camKp[12].y) / 2 };
+  const refHip = { x: (refKp[11].x + refKp[12].x) / 2, y: (refKp[11].y + refKp[12].y) / 2 };
+
+  const camScale = Math.sqrt(Math.pow(camKp[5].x - camKp[6].x, 2) + Math.pow(camKp[5].y - camKp[6].y, 2)) || 0.1;
+  const refScale = Math.sqrt(Math.pow(refKp[5].x - refKp[6].x, 2) + Math.pow(refKp[5].y - refKp[6].y, 2)) || 0.1;
+
+  let totalSim = 0;
+  for (const i of BODY_POINTS) {
+    const cn = { x: (camKp[i].x - camHip.x) / camScale, y: (camKp[i].y - camHip.y) / camScale };
+    const rn = { x: (refKp[i].x - refHip.x) / refScale, y: (refKp[i].y - refHip.y) / refScale };
+    const dx = cn.x - rn.x;
+    const dy = cn.y - rn.y;
+    totalSim += Math.exp(-Math.sqrt(dx*dx + dy*dy) * 2.5);
+  }
+  return totalSim / BODY_POINTS.length;
+}
+
+function computeFallbackScore(normKp, playerIdx) {
+  // When no reference: measure visibility + symmetry + movement
+  const avgVis = normKp.reduce((s, k) => s + (k.score || 0), 0) / normKp.length;
+  const visScore = Math.min(1, avgVis * 1.3);
+
+  let symScore = 0;
+  for (const [l, r] of SYMMETRY_PAIRS) {
+    symScore += Math.max(0, 1 - Math.abs(normKp[l].y - normKp[r].y) * 5);
+  }
+  symScore /= SYMMETRY_PAIRS.length;
+
+  let moveScore = 0.5;
+  const prevKey = 'p' + playerIdx;
+  if (prevKpPerPlayer[prevKey]) {
+    let dist = 0;
+    BODY_POINTS.forEach(i => {
+      const dx = normKp[i].x - prevKpPerPlayer[prevKey][i].x;
+      const dy = normKp[i].y - prevKpPerPlayer[prevKey][i].y;
+      dist += Math.sqrt(dx*dx + dy*dy);
+    });
+    moveScore = Math.min(1, (dist / BODY_POINTS.length) * 40);
+    if (dist / BODY_POINTS.length > 0.05) moveScore *= 0.7;
+  }
+  prevKpPerPlayer[prevKey] = normKp.map(k => ({...k}));
+
+  return visScore * 0.3 + symScore * 0.3 + moveScore * 0.4;
+}
+
+// ============================================================
+// UI UPDATES
+// ============================================================
+function updateLiveScore(score) {
+  const pct = Math.round(score * 100);
+  const el = document.getElementById('liveScore');
+  const fill = document.getElementById('scoreFill');
+  const fb = document.getElementById('feedbackText');
+
+  el.textContent = pct + '%';
+  fill.style.width = pct + '%';
+
+  el.className = 'live-score-value';
+  if (pct >= 70) {
+    el.classList.add('great');
+    fb.textContent = ['YANIYORSUN!','MUKEMMEL!','HARIKA!','SUPER!'][Math.random()*4|0];
+    fb.style.color = 'var(--neon-green)';
+  } else if (pct >= 45) {
+    el.classList.add('good');
+    fb.textContent = ['IYI GIDIYOR!','DEVAM ET!','FENA DEGIL!','GUZEL!'][Math.random()*4|0];
+    fb.style.color = 'var(--neon-yellow)';
+  } else {
+    el.classList.add('meh');
+    fb.textContent = ['DAHA IYISIN!','CABALA!','HAREKETLI OL!','KAMERAYA GIR!'][Math.random()*4|0];
+    fb.style.color = 'var(--neon-pink)';
+  }
+}
+
+function updateMatchRing(score) {
+  const offset = 157 * (1 - score);
+  const ring = document.getElementById('matchRingFill');
+  const text = document.getElementById('matchRingText');
+  ring.style.strokeDashoffset = offset;
+  text.textContent = Math.round(score * 100);
+  ring.style.stroke = score >= 0.7 ? 'var(--neon-green)' : score >= 0.45 ? 'var(--neon-yellow)' : 'var(--neon-pink)';
+}
+
+function updateCombo() {
+  const el = document.getElementById('comboValue');
+  el.textContent = globalCombo + 'x';
+  el.style.color = globalCombo >= 10 ? 'var(--neon-green)' : globalCombo >= 5 ? 'var(--neon-yellow)' : 'var(--neon-cyan)';
+}
+
+function updatePlayerScoreCard(idx, score) {
+  const card = document.getElementById('psc-' + idx);
+  if (!card) return;
+  const valEl = card.querySelector('.player-score-val');
+  if (score < 0) {
+    valEl.textContent = '?';
+    card.style.opacity = '0.4';
+  } else {
+    valEl.textContent = Math.round(score * 100) + '%';
+    card.style.opacity = '1';
+  }
+}
+
+// ============================================================
+// PERFORMANCE FLOW
+// ============================================================
+async function startPerformance() {
+  document.getElementById('startCamBtn').disabled = true;
+
+  await runCountdown();
+
+  // Start ref video
+  const refSmall = document.getElementById('refVideoSmall');
+  refSmall.currentTime = trimStart || 0;
+  refSmall.play();
+  // Loop within trim range
+  if (trimTimeUpdateHandler) refSmall.removeEventListener('timeupdate', trimTimeUpdateHandler);
+  trimTimeUpdateHandler = () => {
+    if (trimEnd && refSmall.currentTime >= trimEnd) {
+      refSmall.currentTime = trimStart || 0;
+    }
+  };
+  refSmall.addEventListener('timeupdate', trimTimeUpdateHandler);
+
+  // Init state
+  isRecording = true;
+  players = [];
+  for (let i = 0; i < playerCount; i++) {
+    players.push({ scoreHistory: [], peakScore: 0, combo: 0, maxCombo: 0, goodFrames: 0, lastScore: 0 });
+  }
+  prevKpPerPlayer = {};
+  globalCombo = 0;
+  globalMaxCombo = 0;
+  totalFrameCount = 0;
+  timeLeft = selectedDuration;
+  perfStartTime = performance.now();
+
+  document.getElementById('recBadge').classList.add('show');
+  document.getElementById('timerText').textContent = timeLeft;
+
+  processFrame();
+
+  // Timer
+  const circ = 188;
+  const ring = document.getElementById('timerRing');
+  const tText = document.getElementById('timerText');
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    tText.textContent = Math.max(0, timeLeft);
+    ring.style.strokeDashoffset = circ * (1 - timeLeft / selectedDuration);
+
+    if (timeLeft <= 5 && timeLeft > 0) playTick();
+
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      finishPerformance();
+    }
+  }, 1000);
+}
+
+function runCountdown() {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('countdown');
+    const numEl = document.getElementById('countdownNum');
+    overlay.classList.add('show');
+    let count = 3;
+    numEl.textContent = count;
+    numEl.style.fontSize = '170px';
+    numEl.style.color = 'var(--neon-pink)';
+    playCountdownBeep();
+
+    const cd = setInterval(() => {
+      count--;
+      if (count <= 0) {
+        clearInterval(cd);
+        numEl.textContent = 'BASLA!';
+        numEl.style.fontSize = '70px';
+        numEl.style.color = 'var(--neon-green)';
+        numEl.style.animation = 'none';
+        numEl.offsetHeight;
+        numEl.style.animation = 'countPop 0.8s ease-out';
+        playGoSound();
+        setTimeout(() => { overlay.classList.remove('show'); resolve(); }, 600);
+      } else {
+        numEl.textContent = count;
+        numEl.style.animation = 'none';
+        numEl.offsetHeight;
+        numEl.style.animation = 'countPop 0.8s ease-out';
+        playCountdownBeep();
+      }
+    }, 1000);
+  });
+}
+
+function stopPerformance() {
+  isRecording = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  clearInterval(timerInterval);
+  document.getElementById('recBadge').classList.remove('show');
+
+  const refSmall = document.getElementById('refVideoSmall');
+  refSmall.pause();
+  if (trimTimeUpdateHandler) refSmall.removeEventListener('timeupdate', trimTimeUpdateHandler);
+
+  const rc = document.getElementById('refPoseCanvas');
+  if (rc) rc.getContext('2d').clearRect(0, 0, rc.width, rc.height);
+
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+  document.getElementById('startCamBtn').disabled = false;
+}
+
+function finishPerformance() {
+  isRecording = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  document.getElementById('recBadge').classList.remove('show');
+
+  const refSmall = document.getElementById('refVideoSmall');
+  refSmall.pause();
+  if (trimTimeUpdateHandler) refSmall.removeEventListener('timeupdate', trimTimeUpdateHandler);
+
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+
+  showResult();
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResult() {
+  setStep(3);
+
+  // Calculate per-player averages
+  const results = players.map((p, i) => {
+    const avg = p.scoreHistory.length > 0
+      ? p.scoreHistory.reduce((a, b) => a + b, 0) / p.scoreHistory.length
+      : 0;
+    return {
+      playerIdx: i,
+      avgPct: Math.round(avg * 100),
+      peakPct: Math.round(p.peakScore * 100),
+      maxCombo: p.maxCombo,
+      goodFrames: p.goodFrames,
+      totalFrames: p.scoreHistory.length,
+      scoreHistory: p.scoreHistory
+    };
+  });
+
+  // Sort by average (descending) for ranking
+  const ranked = [...results].sort((a, b) => b.avgPct - a.avgPct);
+  const winnerPct = ranked[0] ? ranked[0].avgPct : 0;
+
+  playResultSound(winnerPct);
+
+  const scoreEl = document.getElementById('finalScore');
+  const gradeEl = document.getElementById('finalGrade');
+  const msgEl = document.getElementById('finalMessage');
+  const lbEl = document.getElementById('leaderboard');
+  const bdEl = document.getElementById('scoreBreakdown');
+
+  // Show winner's score (or single player score)
+  if (playerCount === 1) {
+    document.getElementById('resultLabel').textContent = 'Final Puanin';
+  } else {
+    document.getElementById('resultLabel').textContent = 'BIRINCI - OYUNCU ' + (ranked[0].playerIdx + 1);
+  }
+
+  // Animate count up
+  let current = 0;
+  const target = winnerPct;
+  const inc = Math.max(1, target / 50);
+  const countUp = setInterval(() => {
+    current = Math.min(current + inc, target);
+    scoreEl.textContent = Math.round(current) + '%';
+    if (current >= target) { clearInterval(countUp); scoreEl.textContent = target + '%'; }
+  }, 25);
+
+  // Grade
+  let grade, message, color;
+  if (winnerPct >= 85) {
+    grade = 'EFSANESIN!'; message = 'Referansla neredeyse birebir eslesti!'; color = 'var(--neon-green)'; launchConfetti();
+  } else if (winnerPct >= 70) {
+    grade = 'COK IYI!'; message = 'Ciddi dans yetenegin var, birkac hareket kacti.'; color = 'var(--neon-yellow)'; launchConfetti();
+  } else if (winnerPct >= 55) {
+    grade = 'FENA DEGIL!'; message = 'Ortalamanin ustundesin! Biraz pratikle daha iyi olur.'; color = '#ff8800';
+  } else if (winnerPct >= 35) {
+    grade = 'DENEDIK!'; message = 'En azindan sahneye ciktin! Devam et.'; color = 'var(--neon-pink)';
+  } else {
+    grade = 'COCTAN BEGENDIK!'; message = 'Kendi tarzin var! Tekrar dene.'; color = 'var(--neon-pink)';
+  }
+
+  gradeEl.textContent = grade;
+  gradeEl.style.color = color;
+  msgEl.innerHTML = message;
+
+  // Leaderboard (multiplayer)
+  lbEl.innerHTML = '';
+  if (playerCount > 1) {
+    ranked.forEach((r, rank) => {
+      const c = PLAYER_COLORS[r.playerIdx];
+      const item = document.createElement('div');
+      item.className = 'lb-item' + (rank === 0 ? ' rank-1' : '');
+      item.innerHTML = `
+        <div class="lb-rank">${rank + 1}.</div>
+        <div class="lb-dot" style="background:${c.main}"></div>
+        <div class="lb-name" style="color:${c.main}">OYUNCU ${r.playerIdx + 1}</div>
+        <div class="lb-score" style="color:${c.main}">${r.avgPct}%</div>
+      `;
+      lbEl.appendChild(item);
+    });
+  }
+
+  // Breakdown stats (winner's stats, or single player)
+  const w = ranked[0] || results[0];
+  if (!w) return;
+
+  let variance = 0;
+  const mean = w.scoreHistory.length > 0 ? w.scoreHistory.reduce((a, b) => a + b, 0) / w.scoreHistory.length : 0;
+  w.scoreHistory.forEach(s => variance += (s - mean) * (s - mean));
+  variance = w.scoreHistory.length > 0 ? Math.sqrt(variance / w.scoreHistory.length) : 0;
+  const consistencyPct = Math.round(Math.max(0, (1 - variance * 3)) * 100);
+  const activePct = Math.round((w.goodFrames / Math.max(w.totalFrames, 1)) * 100);
+
+  bdEl.innerHTML = `
+    <div class="bd-item">
+      <div class="bd-value">${w.peakPct}%</div>
+      <div class="bd-label">En Yuksek Anlik</div>
+      <div class="bd-bar"><div class="bd-bar-fill" style="width:${w.peakPct}%"></div></div>
+    </div>
+    <div class="bd-item">
+      <div class="bd-value">${w.maxCombo}x</div>
+      <div class="bd-label">Max Combo</div>
+      <div class="bd-bar"><div class="bd-bar-fill" style="width:${Math.min(100, w.maxCombo*5)}%;background:var(--neon-yellow)"></div></div>
+    </div>
+    <div class="bd-item">
+      <div class="bd-value">${activePct}%</div>
+      <div class="bd-label">Basarili Frameler</div>
+      <div class="bd-bar"><div class="bd-bar-fill" style="width:${activePct}%;background:var(--neon-green)"></div></div>
+    </div>
+    <div class="bd-item">
+      <div class="bd-value">${consistencyPct}%</div>
+      <div class="bd-label">Tutarlilik</div>
+      <div class="bd-bar"><div class="bd-bar-fill" style="width:${consistencyPct}%;background:var(--neon-pink)"></div></div>
+    </div>
+    <div class="bd-item">
+      <div class="bd-value">${totalFrameCount}</div>
+      <div class="bd-label">Toplam Frame</div>
+      <div class="bd-bar"><div class="bd-bar-fill" style="width:100%;background:rgba(255,255,255,0.3)"></div></div>
+    </div>
+    <div class="bd-item">
+      <div class="bd-value">${selectedDuration}s</div>
+      <div class="bd-label">Sure</div>
+      <div class="bd-bar"><div class="bd-bar-fill" style="width:100%;background:rgba(255,255,255,0.3)"></div></div>
+    </div>
+  `;
+}
+
+function launchConfetti() {
+  const c = document.getElementById('confettiContainer');
+  const colors = ['#ff0080','#00ffff','#ffff00','#00ff88','#ff8800','#fff'];
+  for (let i = 0; i < 100; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    const x = Math.random() * 100;
+    const dur = 2 + Math.random() * 3;
+    const delay = Math.random() * 2;
+    const size = 5 + Math.random() * 10;
+    const col = colors[Math.random() * colors.length | 0];
+    const shape = Math.random() > 0.5 ? '50%' : '2px';
+    p.style.cssText = `left:${x}vw;width:${size}px;height:${size}px;background:${col};border-radius:${shape};animation-duration:${dur}s;animation-delay:${delay}s;`;
+    c.appendChild(p);
+    setTimeout(() => p.remove(), (dur + delay) * 1000 + 500);
+  }
+}
+
+function shareResult() {
+  alert('Ekran goruntusu almak icin:\n\nWindows: Win + Shift + S\nMac: Cmd + Shift + 4\niOS/Android: Guc + Ses Kisma');
+}
+</script>
+</body>
+</html>
